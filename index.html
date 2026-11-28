@@ -56,6 +56,7 @@
     </div>
     <div id="alerts" class="space-y-3 mb-4"></div>
     <div id="cards" class="space-y-4"></div>
+    <button id="logout" class="mt-6 w-full text-sm py-3 rounded-xl" style="border:1px solid var(--line); color:var(--mute)">Keluar dari aplikasi</button>
   </section>
 
   <!-- CATAT OLI -->
@@ -88,6 +89,21 @@
   <button data-go="riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Riwayat</button>
 </nav>
 
+<!-- LOGIN -->
+<div id="login" class="fixed inset-0 hidden items-center justify-center px-6" style="z-index:45; background:var(--bg); padding-top:env(safe-area-inset-top)">
+  <div class="w-full max-w-sm">
+    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background:var(--amber); color:#1b1405"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 4.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-3-6.5-6-11z"/></svg></div>
+    <h1 class="text-2xl font-bold">Masuk</h1>
+    <p class="text-sm mt-1 mb-5" style="color:var(--mute)">Cukup sekali. Data login tersimpan di HP ini saja.</p>
+    <div class="space-y-4">
+      <div><label class="lbl" for="l-id">ID</label><input id="l-id" type="text" autocomplete="username" autocapitalize="none" class="field"></div>
+      <div><label class="lbl" for="l-pw">Kata sandi</label><input id="l-pw" type="password" autocomplete="current-password" class="field"></div>
+      <div id="l-err" class="text-sm" style="color:var(--red)"></div>
+      <button id="l-btn" class="btn">Masuk</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL UPDATE KM -->
 <div id="modal" class="fixed inset-0 z-40 hidden items-end justify-center" style="background:rgba(15,26,28,.78)">
   <div class="card w-full max-w-md p-5 space-y-4" style="border-radius:24px 24px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom));">
@@ -109,9 +125,10 @@
 <div id="toast" class="fixed left-1/2 z-50 px-5 py-3 rounded-2xl text-sm font-semibold hidden" style="transform:translateX(-50%); bottom:calc(88px + env(safe-area-inset-bottom)); background:var(--text); color:#10201f;"></div>
 
 <script>
-/* ---------- KONFIGURASI: ISI DUA BARIS INI ---------- */
-var API_URL = 'https://script.google.com/macros/s/AKfycbwhL359S7ltThfkerMIkHk94VApXbLFMPpFjxudXfDz0CR-2voRTGCReCPjM7pchRj8/exec';
-var API_TOKEN = '190498Udo';
+/* ---------- Login: alamat API & kata sandi disimpan di HP ini saja ---------- */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwhL359S7ltThfkerMIkHk94VApXbLFMPpFjxudXfDz0CR-2voRTGCReCPjM7pchRj8/exec'; // <-- isi satu kali dengan URL /exec dari Apps Script
+var USER_ID = '', USER_PW = '';
+try { USER_ID = localStorage.getItem('oli_id') || ''; USER_PW = localStorage.getItem('oli_pw') || ''; } catch (e) {}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 /* ---------- State & helper ---------- */
@@ -162,19 +179,42 @@ $('m-save').onclick = function () {
 function busy(on, txt) { var l = $('loading'); $('load-txt').textContent = txt || 'Memuat data…'; l.classList.toggle('hidden', !on); l.classList.toggle('flex', on); }
 function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.style.background = bad ? 'var(--red)' : 'var(--text)'; t.style.color = bad ? '#fff' : '#10201f'; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.add('hidden'); }, 2800); }
 
+function showLogin(msg) { $('login').classList.remove('hidden'); $('login').classList.add('flex'); $('l-err').textContent = msg || ''; }
+function hideLogin() { $('login').classList.add('hidden'); $('login').classList.remove('flex'); }
+function logout() {
+  try { localStorage.removeItem('oli_id'); localStorage.removeItem('oli_pw'); } catch (e) {}
+  USER_ID = ''; USER_PW = ''; S.vehicles = []; S.logs = []; renderAll(); $('l-pw').value = ''; showLogin();
+}
+
 function call(fn, args, txt, ok) {
-  if (API_URL.indexOf('GANTI') === 0) return toast('Isi API_URL dan API_TOKEN dulu di index.html', true);
+  if (API_URL.indexOf('GANTI') === 0) return toast('Alamat API belum diisi di index.html', true);
+  if (!USER_ID) return showLogin();
   busy(true, txt);
-  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: API_TOKEN, action: fn, args: args || [] }) })
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ id: USER_ID, pw: USER_PW, action: fn, args: args || [] }) })
     .then(function (r) { return r.json(); })
     .then(function (res) {
       busy(false);
-      if (!res.ok) return toast(res.error || 'Terjadi kesalahan', true);
+      if (!res.ok) {
+        var e = res.error || '';
+        if (e.indexOf('salah') > -1 || e.indexOf('Terlalu banyak') === 0) { USER_ID = ''; USER_PW = ''; showLogin(e); return; }
+        return toast(e || 'Terjadi kesalahan', true);
+      }
       if (res.data) { S.vehicles = res.data.vehicles; S.logs = res.data.logs; renderAll(); }
       if (ok) ok();
     })
-    .catch(function () { busy(false); toast('Gagal terhubung. Cek internet dan URL API.', true); });
+    .catch(function () { busy(false); toast('Gagal terhubung. Cek internet dan alamat API.', true); });
 }
+
+$('l-btn').onclick = function () {
+  var i = $('l-id').value.trim(), p = $('l-pw').value;
+  if (!i || !p) return ($('l-err').textContent = 'Isi ID dan kata sandi.');
+  $('l-err').textContent = ''; USER_ID = i; USER_PW = p;
+  call('getData', [], 'Memeriksa…', function () {
+    try { localStorage.setItem('oli_id', i); localStorage.setItem('oli_pw', p); } catch (e) {}
+    $('l-pw').value = ''; hideLogin(); toast('Berhasil masuk');
+  });
+};
+$('logout').onclick = function () { if (confirm('Keluar dari aplikasi di HP ini?')) logout(); };
 
 /* ---------- Navigasi ---------- */
 function go(v) {
