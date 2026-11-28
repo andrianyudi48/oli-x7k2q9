@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Catatan Ganti Oli</title>
+<meta name="theme-color" content="#0f1a1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ganti Oli">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1a1c'/%3E%3Cpath d='M256 80c-60 90-112 148-112 218a112 112 0 0 0 224 0c0-70-52-128-112-218z' fill='%23f2b134'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230f1a1c'/%3E%3Cpath d='M256 80c-60 90-112 148-112 218a112 112 0 0 0 224 0c0-70-52-128-112-218z' fill='%23f2b134'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --bg:#0f1a1c; --card:#18262a; --line:#27393e; --text:#eef3f2; --mute:#8fa5a8; --amber:#f2b134; --red:#ef6a5b; }
+  html { background: var(--bg); } body { background: radial-gradient(520px 260px at 100% 0%, rgba(242,177,52,.14), transparent 70%) fixed; } html, body { color: var(--text); font-family: 'Sora', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { padding-top: env(safe-area-inset-top); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+  .field { width:100%; background: var(--bg); border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:16px; color:var(--text); outline:none; }
+  .field:focus { border-color: var(--amber); }
+  .lbl { display:block; font-size:13px; color:var(--mute); margin-bottom:6px; }
+  .btn { width:100%; background: var(--amber); color:#1b1405; font-weight:700; font-size:16px; padding:16px; border-radius:16px; }
+  .btn:active { transform: scale(.98); }
+  .nav { position:fixed; left:0; right:0; bottom:0; background:#121f22; border-top:1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); display:flex; z-index:20; }
+  .nav button { flex:1; padding:10px 0 12px; font-size:12px; color:var(--mute); display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .nav button.on { color: var(--amber); }
+  .nav svg { width:24px; height:24px; }
+  .chip { padding:8px 14px; border-radius:999px; border:1px solid var(--line); font-size:13px; white-space:nowrap; color:var(--mute); }
+  .chip.on { background: var(--amber); color:#1b1405; border-color: var(--amber); font-weight:600; }
+  .spin { width:44px; height:44px; border:4px solid var(--line); border-top-color: var(--amber); border-radius:50%; animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } }
+  .view { display:none; } .view.on { display:block; animation: vin .25s ease-out; }
+  @keyframes vin { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform:none; } }
+  .ring { transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+  @media (prefers-reduced-motion: reduce) { .ring { transition:none; } .view.on { animation:none; } }
+  .nav button[data-go=catat] svg { box-sizing:border-box; width:54px; height:54px; padding:15px; margin-top:-30px; border-radius:50%; background:var(--amber); color:#1b1405; border:4px solid #121f22; box-shadow:0 8px 20px rgba(242,177,52,.35); }
+  .nav button[data-go=catat] { padding-top:0; }
+  .nav button.on:not([data-go=catat]) { color: var(--amber); }
+  .scroll-x { overflow-x:auto; scrollbar-width:none; } .scroll-x::-webkit-scrollbar { display:none; }
+</style>
+</head>
+<body>
+<div class="max-w-md mx-auto px-4 pt-5" style="padding-bottom: calc(96px + env(safe-area-inset-bottom));">
+
+  <!-- BERANDA -->
+  <section id="v-home" class="view on">
+    <div class="flex items-center justify-between mb-5">
+      <div><h1 class="text-2xl font-bold">Garasi saya</h1><p id="sum" class="text-sm mt-1" style="color:var(--mute)"></p></div>
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:var(--amber); color:#1b1405"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 4.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-3-6.5-6-11z"/></svg></div>
+    </div>
+    <div id="alerts" class="space-y-3 mb-4"></div>
+    <div id="cards" class="space-y-4"></div>
+  </section>
+
+  <!-- CATAT OLI -->
+  <section id="v-catat" class="view">
+    <h1 class="text-2xl font-bold mb-5">Catat ganti oli</h1>
+    <div class="card p-5 space-y-4">
+      <div><label class="lbl" for="f-veh">Kendaraan</label><select id="f-veh" class="field"></select></div>
+      <div><label class="lbl" for="f-tgl">Tanggal ganti</label><input id="f-tgl" type="date" class="field"></div>
+      <div><label class="lbl" for="f-km">KM saat ini</label><input id="f-km" type="number" inputmode="numeric" min="0" placeholder="mis. 15200" class="field"></div>
+      <div id="f-next" class="rounded-xl px-4 py-3 text-sm" style="background:#2a2412; color:var(--amber)">Ganti berikutnya: -</div>
+      <div><label class="lbl" for="f-merk">Merk oli (opsional)</label><input id="f-merk" type="text" placeholder="mis. Shell Helix 10W-40" class="field"></div>
+      <div><label class="lbl" for="f-biaya">Biaya (opsional)</label><input id="f-biaya" type="number" inputmode="numeric" min="0" placeholder="Rp" class="field"></div>
+      <div><label class="lbl" for="f-cat">Catatan (opsional)</label><textarea id="f-cat" rows="2" placeholder="mis. sekalian ganti filter oli" class="field"></textarea></div>
+      <button id="btn-save" class="btn">Simpan catatan</button>
+    </div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section id="v-riwayat" class="view">
+    <h1 class="text-2xl font-bold mb-4">Riwayat servis</h1>
+    <div id="chips" class="scroll-x flex gap-2 mb-4"></div>
+    <div id="list" class="space-y-3"></div>
+  </section>
+</div>
+
+<!-- NAV BAWAH -->
+<nav class="nav" aria-label="Navigasi utama">
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+  <button data-go="catat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Catat Oli</button>
+  <button data-go="riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Riwayat</button>
+</nav>
+
+<!-- MODAL UPDATE KM -->
+<div id="modal" class="fixed inset-0 z-40 hidden items-end justify-center" style="background:rgba(15,26,28,.78)">
+  <div class="card w-full max-w-md p-5 space-y-4" style="border-radius:24px 24px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom));">
+    <h2 id="m-title" class="font-bold text-lg">Update KM</h2>
+    <div><label class="lbl" for="m-km">KM sekarang</label><input id="m-km" type="number" inputmode="numeric" min="0" class="field"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <button id="m-cancel" class="btn" style="background:transparent; color:var(--text); border:1px solid var(--line)">Batal</button>
+      <button id="m-save" class="btn">Simpan KM</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(15,26,28,.78)">
+  <div class="flex flex-col items-center gap-3"><div class="spin"></div><span id="load-txt" class="text-sm" style="color:var(--mute)">Memuat data…</span></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="fixed left-1/2 z-50 px-5 py-3 rounded-2xl text-sm font-semibold hidden" style="transform:translateX(-50%); bottom:calc(88px + env(safe-area-inset-bottom)); background:var(--text); color:#10201f;"></div>
+
+<script>
+/* ---------- KONFIGURASI: ISI DUA BARIS INI ---------- */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwhL359S7ltThfkerMIkHk94VApXbLFMPpFjxudXfDz0CR-2voRTGCReCPjM7pchRj8/exec';
+var API_TOKEN = '190498Udo';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+/* ---------- State & helper ---------- */
+var S = { vehicles: [], logs: [], filter: 'all' };
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+var num = function (n) { return Number(n || 0).toLocaleString('id-ID'); };
+var rp = function (n) { return 'Rp ' + num(n); };
+var BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function tgl(s) { var p = String(s).split('-'); return p.length === 3 ? (+p[2]) + ' ' + BULAN[+p[1] - 1] + ' ' + p[0] : (s || '-'); }
+function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function daysAgo(s) { var p = String(s).split('-'); if (p.length < 3) return ''; var d = Math.floor((new Date(today()) - new Date(s)) / 864e5); return d <= 0 ? 'hari ini' : d + ' hari lalu'; }
+
+function addMonths(s, n) { var p = String(s).split('-').map(Number); if (!n || p.length < 3) return ''; var t = p[1] - 1 + n, y = p[0] + Math.floor(t / 12), m = ((t % 12) + 12) % 12; var last = new Date(y, m + 1, 0).getDate(); return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(Math.min(p[2], last)).padStart(2, '0'); }
+function sisa(s) {
+  if (!s) return '';
+  var d = Math.round((new Date(s) - new Date(today())) / 864e5);
+  var late = d < 0, txt = d === 0 ? 'Jatuh tempo hari ini' : late ? 'Terlewat ' + (-d) + ' hari' : 'Sisa ' + d + ' hari';
+  return '<div class="text-xs mt-1 font-semibold" style="color:' + (late || d === 0 ? 'var(--red)' : 'var(--mute)') + '">' + txt + ' (batas waktu)</div>';
+}
+
+function addDays(s, n) { var p = String(s).split('-').map(Number); if (!n || p.length < 3) return ''; return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
+function hitungTgl(s, n, u) { return u === 'hari' ? addDays(s, n) : addMonths(s, n); }
+function sisaKm(n) { var late = n <= 0; return '<div class="text-xs mt-1 font-semibold" style="color:' + (late ? 'var(--red)' : 'var(--mute)') + '">' + (late ? 'Lewat ' + num(-n) + ' km' : 'Sisa ' + num(n) + ' km') + ' (batas jarak)</div>'; }
+function status(v) {
+  var last = S.logs.filter(function (l) { return l.idKendaraan === v.id; })[0];
+  if (!last) return { last: null, late: false, reasons: [] };
+  var now = Math.max(v.kmNow || 0, last.km), kmSisa = last.kmNext - now, reasons = [];
+  if (kmSisa <= 0) reasons.push('KM sudah mencapai/melewati target (' + num(now) + ' dari ' + num(last.kmNext) + ' km)');
+  var hari = last.tglNext ? Math.round((new Date(last.tglNext) - new Date(today())) / 864e5) : null;
+  if (hari !== null && hari <= 0) reasons.push(hari === 0 ? 'Batas waktu jatuh tempo hari ini' : 'Batas waktu sudah lewat (' + tgl(last.tglNext) + ')');
+  return { last: last, now: now, kmSisa: kmSisa, late: reasons.length > 0, reasons: reasons };
+}
+var kmId = null;
+function openKm(id) {
+  var v = S.vehicles.filter(function (x) { return x.id === id; })[0]; if (!v) return;
+  kmId = id; $('m-title').textContent = 'Update KM: ' + v.nama; $('m-km').value = status(v).now || '';
+  $('modal').classList.remove('hidden'); $('modal').classList.add('flex'); $('m-km').focus();
+}
+function closeKm() { $('modal').classList.add('hidden'); $('modal').classList.remove('flex'); }
+$('m-cancel').onclick = closeKm;
+$('m-save').onclick = function () {
+  var km = parseFloat($('m-km').value);
+  if (!isFinite(km) || km < 0) return toast('Isi KM dengan benar', true);
+  closeKm(); call('updateKm', [kmId, km], 'Menyimpan…', function () { toast('KM diperbarui'); });
+};
+
+function busy(on, txt) { var l = $('loading'); $('load-txt').textContent = txt || 'Memuat data…'; l.classList.toggle('hidden', !on); l.classList.toggle('flex', on); }
+function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.style.background = bad ? 'var(--red)' : 'var(--text)'; t.style.color = bad ? '#fff' : '#10201f'; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.add('hidden'); }, 2800); }
+
+function call(fn, args, txt, ok) {
+  if (API_URL.indexOf('GANTI') === 0) return toast('Isi API_URL dan API_TOKEN dulu di index.html', true);
+  busy(true, txt);
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: API_TOKEN, action: fn, args: args || [] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      busy(false);
+      if (!res.ok) return toast(res.error || 'Terjadi kesalahan', true);
+      if (res.data) { S.vehicles = res.data.vehicles; S.logs = res.data.logs; renderAll(); }
+      if (ok) ok();
+    })
+    .catch(function () { busy(false); toast('Gagal terhubung. Cek internet dan URL API.', true); });
+}
+
+/* ---------- Navigasi ---------- */
+function go(v) {
+  ['home', 'catat', 'riwayat'].forEach(function (x) { $('v-' + x).classList.toggle('on', x === v); });
+  document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === v); });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
+
+/* ---------- Render ---------- */
+function renderAll() { renderHome(); renderForm(); renderRiwayat(); }
+
+var TONE = { ok: '#4fd1b5', warn: '#f2b134', bad: '#ef6a5b', mute: '#8fa5a8' };
+var RING = 2 * Math.PI * 42;
+function icoV(n) {
+  var p = /motor/i.test(n) ? '<circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-7h5l2 4M15 9.5h3M13.5 9.5l5 7"/>'
+                          : '<path d="M4 16v-4l2-5h12l2 5v4"/><path d="M3 16h18v3H3z"/><path d="M6 12h12"/>';
+  return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+}
+function meter(l, f, t, c) {
+  return '<div><div class="flex justify-between text-xs mb-1.5"><span style="color:var(--mute)">' + l + '</span><span class="font-semibold" style="color:' + c + '">' + t + '</span></div>' +
+    '<div class="rounded-full" style="height:6px;background:#223338"><div class="rounded-full" style="height:6px;width:' + Math.round(Math.min(1, f) * 100) + '%;background:' + c + '"></div></div></div>';
+}
+function box(l, v) { return '<div class="rounded-xl py-2.5 px-2" style="background:var(--bg)"><div class="text-xs" style="color:var(--mute)">' + l + '</div><div class="text-sm font-semibold mt-1">' + v + '</div></div>'; }
+function prog(v, st) {
+  var l = st.last, pk = v.interval ? Math.max(0, st.now - l.km) / v.interval : 0, pt = 0, hari = null;
+  if (l.tglNext) {
+    var tot = new Date(l.tglNext) - new Date(l.tanggal);
+    pt = tot > 0 ? (new Date(today()) - new Date(l.tanggal)) / tot : 0;
+    hari = Math.round((new Date(l.tglNext) - new Date(today())) / 864e5);
+  }
+  pt = Math.max(0, pt);
+  return { pk: pk, pt: pt, hari: hari, p: Math.min(1, Math.max(pk, pt)) };
+}
+
+function renderHome() {
+  var al = [], late = 0;
+  $('cards').innerHTML = S.vehicles.map(function (v) {
+    var st = status(v), last = st.last, tone = TONE.mute, badge = 'Belum ada data', body;
+    if (last) {
+      var g = prog(v, st);
+      if (st.late) { tone = TONE.bad; badge = 'Lewat batas'; late++; }
+      else if (g.p >= 0.8) { tone = TONE.warn; badge = 'Segera ganti'; }
+      else { tone = TONE.ok; badge = 'Aman'; }
+      var cK = st.kmSisa <= 0 ? TONE.bad : g.pk >= 0.8 ? TONE.warn : TONE.ok;
+      var cT = g.hari !== null && g.hari <= 0 ? TONE.bad : g.pt >= 0.8 ? TONE.warn : TONE.ok;
+      var tK = st.kmSisa <= 0 ? 'Lewat ' + num(-st.kmSisa) + ' km' : 'Sisa ' + num(st.kmSisa) + ' km';
+      var tT = g.hari === null ? 'Tanpa batas waktu' : g.hari < 0 ? 'Lewat ' + (-g.hari) + ' hari' : g.hari === 0 ? 'Jatuh tempo hari ini' : 'Sisa ' + g.hari + ' hari';
+      body = '<div class="flex items-center gap-4 mt-5">' +
+        '<div class="relative shrink-0" style="width:104px;height:104px"><svg viewBox="0 0 104 104" width="104" height="104" style="transform:rotate(-90deg)">' +
+          '<circle cx="52" cy="52" r="42" fill="none" stroke="#223338" stroke-width="10"/>' +
+          '<circle class="ring" cx="52" cy="52" r="42" fill="none" stroke="' + tone + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + RING + '" stroke-dashoffset="' + RING + '" data-off="' + (RING * (1 - g.p)) + '"/></svg>' +
+          '<div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xl font-bold">' + Math.round(g.p * 100) + '%</span><span class="text-xs" style="color:var(--mute)">terpakai</span></div></div>' +
+        '<div class="flex-1 space-y-4">' + meter('Jarak', g.pk, tK, cK) + meter('Waktu', g.pt, tT, cT) + '</div></div>' +
+        '<div class="grid grid-cols-3 gap-2 mt-5 text-center">' + box('Terakhir ganti', tgl(last.tanggal)) +
+          box('Target', num(last.kmNext) + ' km' + (last.tglNext ? '<br>' + tgl(last.tglNext) : '')) + box('KM sekarang', num(st.now) + ' km') + '</div>' +
+        '<button class="upKm mt-3 w-full text-sm font-semibold py-3 rounded-xl" data-id="' + esc(v.id) + '" style="border:1px solid var(--line); color:var(--amber)">Update KM sekarang</button>';
+    } else {
+      body = '<p class="mt-4 text-sm" style="color:var(--mute)">Belum ada catatan ganti oli. Mulai dari menu Catat Oli.</p>';
+    }
+    if (st.late) al.push('<div class="rounded-2xl px-4 py-3" style="background:#3a1a17; border:1px solid var(--red)"><div class="font-bold" style="color:var(--red)">Waktunya ganti oli: ' + esc(v.nama) + '</div><div class="text-sm mt-1">' + st.reasons.join('<br>') + '</div><button class="goCatat mt-2 text-sm font-semibold underline" data-id="' + esc(v.id) + '">Catat ganti oli</button></div>');
+    return '<article class="card p-5" style="' + (st.late ? 'border-color:var(--red)' : '') + '"><div class="flex items-center gap-3">' +
+      '<div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="background:var(--bg); color:' + tone + '; border:1px solid var(--line)">' + icoV(v.nama) + '</div>' +
+      '<div class="min-w-0 flex-1"><h2 class="font-bold text-lg leading-tight truncate">' + esc(v.nama) + '</h2><div class="text-sm" style="color:var(--mute)">' + esc(v.plat) + ' &nbsp;tiap ' + num(v.interval) + ' km' + (v.waktu ? ' / ' + v.waktu + (v.satuan === 'hari' ? ' hari' : ' bln') : '') + '</div></div>' +
+      '<span class="text-xs font-semibold rounded-full px-3 py-1.5 whitespace-nowrap" style="background:' + tone + '22; color:' + tone + '">' + badge + '</span></div>' + body + '</article>';
+  }).join('') || '<p style="color:var(--mute)">Belum ada kendaraan di sheet "Kendaraan".</p>';
+  $('sum').textContent = S.vehicles.length ? (late ? late + ' dari ' + S.vehicles.length + ' kendaraan perlu ganti oli' : 'Semua kendaraan masih aman') : '';
+  $('alerts').innerHTML = al.join('');
+  document.querySelectorAll('.goCatat').forEach(function (b) { b.onclick = function () { $('f-veh').value = b.dataset.id; updateNext(); go('catat'); }; });
+  document.querySelectorAll('.upKm').forEach(function (b) { b.onclick = function () { openKm(b.dataset.id); }; });
+  setTimeout(function () { document.querySelectorAll('.ring').forEach(function (r) { r.style.strokeDashoffset = r.dataset.off; }); }, 60);
+}
+
+function renderForm() {
+  var sel = $('f-veh'), cur = sel.value;
+  sel.innerHTML = S.vehicles.map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.nama) + ' (' + esc(v.plat) + ')</option>'; }).join('');
+  if (cur) sel.value = cur;
+  if (!$('f-tgl').value) $('f-tgl').value = today();
+  updateNext();
+}
+
+function updateNext() {
+  var v = S.vehicles.filter(function (x) { return x.id === $('f-veh').value; })[0];
+  var km = parseFloat($('f-km').value);
+  var t = v && v.waktu ? hitungTgl($('f-tgl').value, v.waktu, v.satuan) : '';
+  $('f-next').textContent = 'Ganti berikutnya: ' + (v && isFinite(km) ? num(km + v.interval) + ' km' : '-') + (t ? ' atau ' + tgl(t) : '') + (t || (v && isFinite(km)) ? ' (mana yang lebih dulu)' : '');
+}
+$('f-veh').onchange = updateNext;
+$('f-km').oninput = updateNext;
+$('f-tgl').onchange = updateNext;
+
+$('btn-save').onclick = function () {
+  var km = parseFloat($('f-km').value);
+  if (!$('f-veh').value) return toast('Pilih kendaraan dulu', true);
+  if (!$('f-tgl').value) return toast('Isi tanggal ganti', true);
+  if (!isFinite(km) || km < 0) return toast('Isi KM saat ini dengan benar', true);
+  var p = { idKendaraan: $('f-veh').value, tanggal: $('f-tgl').value, km: km, merk: $('f-merk').value, biaya: $('f-biaya').value, catatan: $('f-cat').value };
+  call('addOil', [p], 'Menyimpan…', function () {
+    ['f-km', 'f-merk', 'f-biaya', 'f-cat'].forEach(function (id) { $(id).value = ''; });
+    $('f-tgl').value = today(); updateNext();
+    toast('Catatan tersimpan'); go('home');
+  });
+};
+
+function renderRiwayat() {
+  var chips = [{ id: 'all', nama: 'Semua' }].concat(S.vehicles);
+  $('chips').innerHTML = chips.map(function (c) { return '<button class="chip ' + (S.filter === c.id ? 'on' : '') + '" data-f="' + esc(c.id) + '">' + esc(c.nama) + '</button>'; }).join('');
+  $('chips').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.filter = b.dataset.f; renderRiwayat(); }; });
+
+  var rows = S.logs.filter(function (l) { return S.filter === 'all' || l.idKendaraan === S.filter; });
+  $('list').innerHTML = rows.map(function (l) {
+    return '<article class="card p-4" style="border-left:4px solid var(--amber)"><div class="flex justify-between gap-3"><div><div class="font-semibold">' + esc(l.nama) + '</div><div class="text-xs mt-0.5" style="color:var(--mute)">' + tgl(l.tanggal) + '</div></div>' +
+      '<button class="del text-sm px-3 py-2 rounded-xl" data-id="' + esc(l.id) + '" style="color:var(--red); border:1px solid var(--line)" aria-label="Hapus catatan">Hapus</button></div>' +
+      '<div class="grid grid-cols-2 gap-2 mt-3 text-sm"><div><span style="color:var(--mute)">KM: </span>' + num(l.km) + '</div><div><span style="color:var(--mute)">Berikutnya: </span>' + num(l.kmNext) + ' km' + (l.tglNext ? ' / ' + tgl(l.tglNext) : '') + '</div>' +
+      (l.merk ? '<div class="col-span-2"><span style="color:var(--mute)">Oli: </span>' + esc(l.merk) + '</div>' : '') +
+      (l.biaya ? '<div class="col-span-2"><span style="color:var(--mute)">Biaya: </span>' + rp(l.biaya) + '</div>' : '') +
+      (l.catatan ? '<div class="col-span-2"><span style="color:var(--mute)">Catatan: </span>' + esc(l.catatan) + '</div>' : '') + '</div></article>';
+  }).join('') || '<p class="text-sm" style="color:var(--mute)">Belum ada riwayat. Tambahkan lewat menu Catat Oli.</p>';
+
+  $('list').querySelectorAll('.del').forEach(function (b) {
+    b.onclick = function () { if (confirm('Hapus catatan ini?')) call('deleteLog', [b.dataset.id], 'Menghapus…', function () { toast('Catatan dihapus'); }); };
+  });
+}
+
+/* ---------- Mulai ---------- */
+$('f-tgl').value = today();
+call('getData', [], 'Memuat data…');
+</script>
+</body>
+</html>
